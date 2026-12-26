@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.16)
+project(concorde_multicore LANGUAGES CXX)
+add_executable(concorde_team src/core.cpp)
+target_compile_features(concorde_team PRIVATE cxx_std_17)
+set_target_properties(concorde_team PROPERTIES CXX_EXTENSIONS OFF)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(concorde_team PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME regression COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sim.py" "$<TARGET_FILE:concorde_team>")
+    set_tests_properties(regression PROPERTIES TIMEOUT 60)
+endif()
